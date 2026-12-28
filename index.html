@@ -40,12 +40,13 @@
   --bg: #f3f3f3;
   --ink: #1a1a1a;
   --grey: #858585;
+  --red: #c4001d;
 }
 /* Fallback if JavaScript is off */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) { color-scheme: dark; --bg: #1a1a1a; --ink: #f3f3f3; --grey: #ababab; }
+  :root:not([data-theme]) { color-scheme: dark; --bg: #1a1a1a; --ink: #f3f3f3; --grey: #ababab; --red: #ff6b6b; }
 }
-:root[data-theme="dark"] { color-scheme: dark; --bg: #1a1a1a; --ink: #f3f3f3; --grey: #ababab; }
+:root[data-theme="dark"] { color-scheme: dark; --bg: #1a1a1a; --ink: #f3f3f3; --grey: #ababab; --red: #ff6b6b; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -100,6 +101,7 @@ p {
   main { padding-bottom: calc(var(--bottom) + var(--m)); }
 }
 
+.name { color: var(--red); }
 .hello { color: var(--ink); }
 
 a {
@@ -129,7 +131,7 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
   <h1>Designer</h1>
   <p>
     <span class="hello">Hello.</span>
-    To arrange a consultation with Harry&nbsp;Kontos please use
+    To arrange a consultation with <span class="name">Harry&nbsp;Kontos</span> please use
     <a href="https://au.linkedin.com/in/harrykontos/" target="_blank" rel="noopener">LinkedIn</a>.
   </p>
 </main>
