@@ -70,7 +70,7 @@ main {
   flex-direction: column;
   justify-content: flex-end;
   padding:
-    calc(var(--top) + var(--m))
+    calc(var(--top) + var(--m) + 44px)
     calc(var(--right) + var(--m))
     calc(var(--bottom) + clamp(80px, 12vh, 160px))
     calc(var(--left) + var(--m));
@@ -112,21 +112,71 @@ a {
 }
 a:hover { text-decoration-thickness: 3px; }
 a:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
+#theme-toggle {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + clamp(12px, 3vmin, 40px));
+  right: calc(env(safe-area-inset-right, 0px) + clamp(12px, 3vmin, 40px));
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--grey);
+  cursor: pointer;
+}
+#theme-toggle[hidden] { display: none; }
+#theme-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 50%; }
+#theme-toggle svg { width: 24px; height: 24px; }
+.sun, :root[data-theme="dark"] .moon { display: none; }
+:root[data-theme="dark"] .sun { display: block; }
+
 </style>
 <script>
-// Follows the device's light or dark setting, including live changes.
+// Follows the device setting until the visitor chooses a theme with the toggle.
 (function () {
+  var root = document.documentElement;
   var query = window.matchMedia("(prefers-color-scheme: dark)");
+  var choice = null;
+  // The override lasts for this visit (tab session) only.
+  try { choice = sessionStorage.getItem("theme"); } catch (e) {}
+  try { localStorage.removeItem("theme"); } catch (e) {}
+
   function apply() {
-    document.documentElement.setAttribute("data-theme", query.matches ? "dark" : "light");
+    var theme = choice === "light" || choice === "dark" ? choice : (query.matches ? "dark" : "light");
+    root.setAttribute("data-theme", theme);
+    var button = document.getElementById("theme-toggle");
+    if (button) button.setAttribute("aria-label", "Switch to " + (theme === "dark" ? "light" : "dark") + " theme");
   }
+
   apply();
   if (query.addEventListener) query.addEventListener("change", apply);
   else query.addListener(apply);
+
+  document.addEventListener("DOMContentLoaded", function () {
+    var button = document.getElementById("theme-toggle");
+    button.hidden = false;
+    button.addEventListener("click", function () {
+      choice = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      // Toggling back to the system theme resumes following the device.
+      if (choice === (query.matches ? "dark" : "light")) choice = null;
+      try {
+        if (choice) sessionStorage.setItem("theme", choice);
+        else sessionStorage.removeItem("theme");
+      } catch (e) {}
+      apply();
+    });
+    apply();
+  });
 })();
 </script>
 </head>
 <body>
+<button id="theme-toggle" type="button" hidden>
+  <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>
+  <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.500"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/></svg>
+</button>
 <main>
   <h1>Designer</h1>
   <p>
